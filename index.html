@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1517" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Radial Rehab" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Phase 1 and Phase 2 radial tunnel adapted training PWA with offline access and exercise media attachments." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Radial Tunnel Rehab Training</title>
+  <style>
+    :root{
+      --text-xs:clamp(.75rem,.7rem + .25vw,.875rem);
+      --text-sm:clamp(.875rem,.8rem + .35vw,1rem);
+      --text-base:clamp(1rem,.95rem + .25vw,1.125rem);
+      --text-lg:clamp(1.125rem,1rem + .75vw,1.5rem);
+      --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+      --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;
+      --radius-sm:.375rem;--radius-md:.75rem;--radius-lg:1rem;--radius-xl:1.25rem;--radius-full:9999px;
+      --bg:#0b1517;--surface:#111d1f;--surface-2:#162528;--surface-3:#1b2d30;--line:rgba(255,255,255,.09);
+      --text:#edf3f2;--muted:#9db1ae;--faint:#6f8480;--primary:#5bbbc3;--primary-2:#8ddde3;--warn:#e3a357;--ok:#7bc96f;--danger:#e77878;
+      --shadow:0 10px 30px rgba(0,0,0,.28);
+      --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#091214 0%,#0b1517 100%);color:var(--text);font-family:var(--font-body);min-height:100%}
+    body{font-size:var(--text-base);line-height:1.55;padding-bottom:5rem}
+    button,input,select,textarea{font:inherit}
+    a{color:inherit}
+    img,video{max-width:100%;display:block}
+    .app{max-width:1200px;margin:0 auto;padding:env(safe-area-inset-top) var(--space-4) calc(var(--space-12) + env(safe-area-inset-bottom))}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(11,21,23,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:0 calc(var(--space-4) * -1);padding:env(safe-area-inset-top) var(--space-4) var(--space-3)}
+    .brand{display:flex;align-items:center;gap:.9rem}
+    .logo{width:42px;height:42px;border-radius:14px;background:radial-gradient(circle at 35% 30%,var(--primary-2),var(--primary));display:grid;place-items:center;color:#092225;box-shadow:var(--shadow);font-weight:800}
+    .brand h1{font-size:var(--text-lg);line-height:1.1;margin:0}
+    .brand p{margin:.1rem 0 0;color:var(--muted);font-size:var(--text-sm)}
+    .toprow{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)}
+    .pillrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:var(--space-3)}
+    .pill,.tab,.phasebtn,.daybtn,.action,.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:var(--radius-full);padding:.7rem 1rem;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer}
+    .pill.active,.tab.active,.phasebtn.active,.daybtn.active,.action.primary,.chip.active{background:linear-gradient(180deg,var(--primary),#3f9da5);color:#062023;border-color:transparent;font-weight:700}
+    .hero{padding:var(--space-6) 0 var(--space-5)}
+    .hero h2{font-size:var(--text-xl);line-height:1.05;margin:0 0 .75rem}
+    .hero p{color:var(--muted);margin:0;max-width:70ch}
+    .notice{margin-top:var(--space-4);padding:var(--space-4);border:1px solid rgba(227,163,87,.35);background:rgba(227,163,87,.1);border-radius:var(--radius-lg);color:#f4d4ae}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--space-4)}
+    .card{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:var(--radius-xl);padding:var(--space-4);box-shadow:var(--shadow)}
+    .card h3,.card h4{margin:0 0 .65rem}
+    .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:var(--space-4)}
+    .metric{padding:var(--space-4);background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:var(--radius-lg)}
+    .metric strong{display:block;font-size:var(--text-lg)}
+    .metric span{display:block;color:var(--muted);font-size:var(--text-sm)}
+    .main-tabs{display:flex;gap:.75rem;flex-wrap:wrap;margin:var(--space-4) 0}
+    .view{display:none}
+    .view.active{display:block}
+    .columns{display:grid;grid-template-columns:300px 1fr;gap:var(--space-4);align-items:start}
+    .side-stack{display:grid;gap:var(--space-4)}
+    .exercise-list{display:grid;gap:.9rem}
+    .exercise{padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:rgba(255,255,255,.025)}
+    .exercise h4{margin:0 0 .35rem;font-size:1.03rem}
+    .exercise .sub{color:var(--primary-2);font-size:var(--text-sm);margin-bottom:.4rem}
+    .exercise .cue{color:var(--muted);font-size:var(--text-sm);margin-top:.35rem}
+    .exercise .tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.65rem}
+    .exercise .tag{background:rgba(91,187,195,.1);color:var(--primary-2);border:1px solid rgba(91,187,195,.18);padding:.35rem .55rem;border-radius:999px;font-size:.83rem}
+    .list{display:grid;gap:.7rem}
+    .list .row{padding:.9rem 1rem;background:rgba(255,255,255,.025);border-radius:var(--radius-lg);border:1px solid var(--line)}
+    .section-title{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)}
+    .muted{color:var(--muted)}
+    .tiny{font-size:var(--text-sm);color:var(--muted)}
+    .upload-box{display:grid;gap:.8rem}
+    .upload-area{border:1.5px dashed rgba(91,187,195,.35);border-radius:var(--radius-lg);padding:var(--space-4);background:rgba(91,187,195,.05)}
+    .upload-area input,.upload-area textarea{width:100%;padding:.9rem 1rem;border-radius:14px;border:1px solid var(--line);background:var(--surface-3);color:var(--text)}
+    .upload-area textarea{min-height:84px;resize:vertical}
+    .media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.85rem;margin-top:.85rem}
+    .media-card{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:var(--radius-lg);overflow:hidden}
+    .media-card .media-body{padding:.75rem}
+    .media-card .controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+    .media-card video,.media-card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#081113}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+    .rehab li{margin:.45rem 0;color:var(--muted)}
+    .schedule{display:grid;gap:.7rem}
+    .schedule .slot{display:grid;grid-template-columns:96px 1fr;gap:1rem;padding:.9rem 1rem;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:var(--radius-lg)}
+    .fabbar{position:fixed;left:0;right:0;bottom:0;padding:.75rem max(var(--space-4),env(safe-area-inset-left)) calc(.75rem + env(safe-area-inset-bottom)) max(var(--space-4),env(safe-area-inset-right));background:rgba(11,21,23,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:none;gap:.5rem;z-index:60}
+    .fabbar button{flex:1}
+    .toast{position:fixed;right:1rem;bottom:5.5rem;background:#0f2427;border:1px solid rgba(91,187,195,.25);color:var(--text);padding:.9rem 1rem;border-radius:14px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s ease;z-index:99}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .divider{height:1px;background:var(--line);margin:var(--space-4) 0}
+    .empty{padding:var(--space-4);text-align:center;border:1px dashed var(--line);border-radius:var(--radius-lg);color:var(--muted)}
+    .header-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+    .iconbtn{width:44px;height:44px;padding:0}
+    .install-banner{display:none;margin-top:var(--space-4);padding:var(--space-4);border-radius:var(--radius-lg);background:rgba(91,187,195,.08);border:1px solid rgba(91,187,195,.25)}
+    .install-banner.show{display:block}
+    @media (max-width: 960px){
+      .grid,.columns,.split{grid-template-columns:1fr}
+      .meta{grid-template-columns:1fr}
+      .fabbar{display:flex}
+      .toprow{align-items:flex-start;flex-direction:column}
+      .schedule .slot{grid-template-columns:78px 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="app">
+      <div class="toprow">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">R</div>
+          <div>
+            <h1>Radial Tunnel Rehab</h1>
+            <p>Phase 1 + Phase 2 adapted training PWA</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="pill" id="exportBtn">Export media</button>
+          <label class="pill" for="importInput">Import media</label>
+          <input id="importInput" type="file" accept="application/json" hidden />
+          <button class="pill iconbtn" id="themeToggle" aria-label="Toggle theme">☾</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="app">
+    <section class="hero">
+      <h2>Train safely, stay offline, attach your own demos.</h2>
+      <p>This app contains your full adapted <strong>Phase 1</strong> and <strong>Phase 2</strong> radial tunnel plan, plus image and video attachments you can save to each exercise on your device for quick reference in the gym.</p>
+      <div class="notice">Storage note: exercise media is saved locally in your browser database on this device. Use <strong>Export media</strong> to keep a backup you can re-import later.</div>
+      <div id="installBanner" class="install-banner">
+        <strong>Add to iPhone Home Screen:</strong> open this site in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Once added, it opens in standalone mode without the Safari browser bar.
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>App overview</h3>
+        <p class="muted">Use this as your day-to-day training guide. Pick a phase, choose a training day, and open the media tab on any exercise to permanently attach photos or videos.</p>
+        <div class="meta">
+          <div class="metric"><strong>2</strong><span>adapted phases</span></div>
+          <div class="metric"><strong>10</strong><span>training days</span></div>
+          <div class="metric"><strong>Offline</strong><span>works after first load</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Radial tunnel rules</h3>
+        <div class="list rehab">
+          <div class="row">Keep pain at or under 3/10 and back off if symptoms increase during or after training.</div>
+          <div class="row">Prefer machines, straps, cuffs, and supported setups over heavy gripping, hanging, or twisting.</div>
+          <div class="row">Finish sessions with wrist extension stretch, wrist flexion stretch, supination stretch, and radial nerve glides.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-tabs" role="tablist" aria-label="Main sections">
+      <button class="tab active" data-view="planView">Plan</button>
+      <button class="tab" data-view="mediaView">Media library</button>
+      <button class="tab" data-view="scheduleView">Daily schedule</button>
+      <button class="tab" data-view="notesView">Recovery rules</button>
+    </div>
+
+    <section id="planView" class="view active">
+      <div class="columns">
+        <aside class="side-stack">
+          <div class="card">
+            <div class="section-title"><h3>Choose phase</h3></div>
+            <div class="list" id="phaseButtons"></div>
+          </div>
+          <div class="card">
+            <div class="section-title"><h3>Choose day</h3></div>
+            <div class="list" id="dayButtons"></div>
+          </div>
+          <div class="card">
+            <h3>Session summary</h3>
+            <div id="sessionSummary" class="tiny"></div>
+          </div>
+        </aside>
+        <div class="side-stack">
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h3 id="sessionTitle">Session</h3>
+                <div id="sessionSubtitle" class="tiny"></div>
+              </div>
+              <span class="chip active" id="exerciseCountChip">0 exercises</span>
+            </div>
+            <div id="exerciseList" class="exercise-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mediaView" class="view">
+      <div class="split">
+        <div class="card">
+          <h3>Attach media to exercise</h3>
+          <p class="muted">Select an exercise, upload an image or video, add notes, and save it locally. You can replace or delete items any time.</p>
+          <div class="upload-box">
+            <select id="exerciseSelect"></select>
+            <div class="upload-area">
+              <label class="tiny" for="mediaFile">Image or video</label>
+              <input id="mediaFile" type="file" accept="image/*,video/*" />
+              <label class="tiny" for="mediaLabel">Label</label>
+              <input id="mediaLabel" type="text" maxlength="80" placeholder="e.g. Cable setup from coach" />
+              <label class="tiny" for="mediaNotes">Notes</label>
+              <textarea id="mediaNotes" maxlength="280" placeholder="Cue, machine setting, tempo reminder, or personal note"></textarea>
+              <div class="pillrow">
+                <button class="action primary" id="saveMediaBtn">Save attachment</button>
+                <button class="action" id="clearMediaFormBtn">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">
+            <h3>Saved attachments</h3>
+            <span class="tiny" id="savedCount">0 saved</span>
+          </div>
+          <div id="mediaContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scheduleView" class="view">
+      <div class="card">
+        <h3>Simple day structure</h3>
+        <div class="schedule">
+          <div class="slot"><strong>AM</strong><div>Hydrate, mobility, and quick symptom check.</div></div>
+          <div class="slot"><strong>Pre</strong><div>Choose your training day, check exercise attachments, set straps/cuffs before the session.</div></div>
+          <div class="slot"><strong>Train</strong><div>Use the selected Phase 1 or Phase 2 session. Keep pain at or under 3/10.</div></div>
+          <div class="slot"><strong>Post</strong><div>Complete the rehab finisher: wrist extension stretch, wrist flexion stretch, supination stretch, radial nerve glides.</div></div>
+          <div class="slot"><strong>PM</strong><div>Use Export media whenever you add important reference videos or images you do not want to lose.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notesView" class="view">
+      <div class="card">
+        <h3>Recovery and exercise rules</h3>
+        <div class="list rehab">
+          <div class="row">Avoid heavy gripping, hanging, twisting, repeated wrist extension, and heavy pushing or pulling when symptoms are active.</div>
+          <div class="row">Machines, straps, forearm cuffs, and chest-supported positions usually make this plan more tolerable and more repeatable.</div>
+          <div class="row">If a specific exercise reproduces radiating forearm pain, substitute it with the listed machine or supported version.</div>
+          <div class="row">Use bodyweight or machine leg options on days where barbell gripping would irritate the nerve.</div>
+          <div class="row">Back up your attachments regularly because browser-managed storage can be cleared by the device or browser.</div>
+        </div>
+        <div class="divider"></div>
+        <h4>Rehab finisher</h4>
+        <ul class="rehab">
+          <li>Wrist extension stretch — 5 reps x 15 seconds.</li>
+          <li>Wrist flexion stretch — 5 reps x 15 seconds.</li>
+          <li>Wrist supination stretch — 5 reps x 15 seconds.</li>
+          <li>Radial nerve glides — 5 to 8 reps, hold 3 to 5 seconds.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="fabbar">
+    <button class="pill active" data-jump="planView">Plan</button>
+    <button class="pill" data-jump="mediaView">Media</button>
+    <button class="pill" data-jump="scheduleView">Day</button>
+    <button class="pill" data-jump="notesView">Rules</button>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const planData = {
+      "Phase 1": {
+        months: "Months 1-3",
+        days: {
+          "Monday — Chest & Triceps": {
+            summary: "Upper chest priority with machine-based pressing and lower-grip triceps work.",
+            exercises: [
+              {name:"Incline Chest Press Machine", replaces:"30° Incline Barbell Bench Press", details:"5 x 8-10 • Tempo 3-0-1-0 • Rest 120s", cue:"Use open palm or relaxed grip if handles allow."},
+              {name:"Incline Hammer Strength Press", replaces:"45° Incline Dumbbell Press", details:"4 x 10-12 • Tempo 3-0-1-0 • Rest 90s", cue:"Neutral wrist and no aggressive squeeze on handles."},
+              {name:"Pec Deck Machine", replaces:"Flat Dumbbell Press", details:"3 x 10-12 • Tempo 2-0-1-1 • Rest 75s", cue:"Smooth squeeze without hard elbow lockout."},
+              {name:"High-to-Low Cable Fly with Forearm Cuffs", replaces:"Handle cable fly", details:"3 x 12-15 • Tempo 2-0-1-1 • Rest 60s", cue:"Use cuffs when available to remove gripping demand."},
+              {name:"Machine Shoulder Press", replaces:"Seated Military Shoulder Press", details:"4 x 8-10 • Tempo 3-0-1-0 • Rest 90s", cue:"Skip if overhead pressing reproduces forearm symptoms."},
+              {name:"Cable Tricep Pressdown with Forearm Cuffs", replaces:"Weighted Parallel Bar Dips", details:"3 x 12-15 • Tempo 2-0-1-1 • Rest 75s", cue:"No aggressive lockout."},
+              {name:"Rope Pressdown (very light)", replaces:"V-Bar Pushdowns", details:"2 x 15 • Tempo 2-0-1-1 • Rest 60s", cue:"Keep only if there are no radiating symptoms."}
+            ]
+          },
+          "Tuesday — Back, Biceps & Traps": {
+            summary: "Back and trap work built around straps, support, and minimal direct arm loading.",
+            exercises: [
+              {name:"Neutral Grip Lat Pulldown with Straps", replaces:"Wide Grip Pull-Ups", details:"4 x 10-12 • Tempo 3-0-1-0 • Rest 120s", cue:"Use straps to reduce gripping demand."},
+              {name:"Straight Arm Pulldown with Forearm Cuffs", replaces:"Straight Arm Cable Pulldown", details:"4 x 12-15 • Tempo 2-0-1-1 • Rest 75s", cue:"Drive elbows down without squeezing the handle."},
+              {name:"Chest-Supported Shrug Machine", replaces:"Barbell Shrug", details:"4 x 12-15 • Tempo 2-2-1-0 • Rest 75s", cue:"Pause at the top and stay supported."},
+              {name:"Reverse Pec Deck", replaces:"Rack Pull", details:"3 x 12-15 • Tempo 2-0-1-1 • Rest 60s", cue:"Controlled rear-delt and upper-back focus."},
+              {name:"Chest-Supported Row Machine with Straps", replaces:"45° Bent-Over Barbell Row", details:"4 x 8-10 • Tempo 3-0-1-1 • Rest 100s", cue:"Chest stays planted to reduce compensation."},
+              {name:"Single-Arm Chest-Supported Machine Row", replaces:"Single-Arm Dumbbell Row", details:"3 x 10-12 each • Tempo 2-0-1-1 • Rest 75s", cue:"Use a smooth pull and relaxed hand."},
+              {name:"Rope Face Pulls", replaces:"Rope Face Pulls", details:"3 x 12-15 • Tempo 2-0-1-1 • Rest 60s", cue:"Stop if forearm ache or hand symptoms appear."},
+              {name:"Omit direct biceps work", replaces:"Hammer curls + reverse curls", details:"No direct sets in early recovery", cue:"Reduce nerve irritation while symptoms settle."}
+            ]
+          },
+          "Wednesday — Legs & Shoulders": {
+            summary: "Leg and delt day driven by machines, cuffs, and low-grip lower-body work.",
+            exercises: [
+              {name:"Lateral Raise Machine", replaces:"Standing Dumbbell Lateral Raise", details:"6 x 12-15 • Tempo 2-0-1-2 • Rest 60s", cue:"Strict form and no shrugging."},
+              {name:"Cable Lateral Raise with Forearm Cuff", replaces:"Single-Arm Cable Lateral Raise", details:"4 x 12-15 each • Tempo 2-0-1-2 • Rest 60s", cue:"Attach above wrist when possible."},
+              {name:"Machine Shoulder Press", replaces:"Seated Dumbbell Shoulder Press", details:"4 x 8-10 • Tempo 3-0-1-0 • Rest 90s", cue:"Optional if pressing is symptom free."},
+              {name:"Rear Delt Machine Fly", replaces:"Rear Delt Dumbbell Fly", details:"3 x 12-15 • Rest 60s", cue:"Stay controlled at the back."},
+              {name:"Incline Bench Shrug with Chest Support", replaces:"Dumbbell Shrug", details:"3 x 15-20 • Tempo 2-2-1-0 • Rest 60s", cue:"Use straps or assisted grip as needed."},
+              {name:"Reverse Pec Deck", replaces:"Cable Upright Row", details:"3 x 12-15 • Tempo 2-0-1-1 • Rest 60s", cue:"Much easier on the nerve than upright rows."},
+              {name:"Leg Press", replaces:"Barbell Back Squat", details:"4 x 8-10 • Tempo 3-0-1-0 • Rest 150s", cue:"Drive evenly through mid-foot."},
+              {name:"Romanian Deadlift Machine or Seated Leg Curl", replaces:"Barbell Romanian Deadlift", details:"4 x 8-10 • Tempo 3-0-1-0 • Rest 120s", cue:"Pick the option that avoids gripping stress."},
+              {name:"Walking Lunges or Split Squat", replaces:"Dumbbell Walking Lunges", details:"3 x 10-12 each • Tempo 2-0-1-0 • Rest 90s", cue:"Use bodyweight if loading irritates symptoms."},
+              {name:"Seated Calf Raise Machine", replaces:"Seated Calf Raise Machine", details:"4 x 12-15 • Tempo 2-0-1-1 • Rest 60s", cue:"Controlled stretch and squeeze."}
+            ]
+          },
+          "Thursday — Arms & Core": {
+            summary: "Direct arm work is pared back heavily to reduce radial tunnel irritation.",
+            exercises: [
+              {name:"Omit EZ-Bar Curl", replaces:"EZ-Bar Curl", details:"0 sets", cue:"Direct biceps loading is removed in early recovery."},
+              {name:"Omit Incline Dumbbell Curl", replaces:"Incline Dumbbell Curl", details:"0 sets", cue:"Reintroduce only after symptoms calm."},
+              {name:"Omit Concentration Curl", replaces:"Concentration Curl", details:"0 sets", cue:"Keep the day focused on safe triceps and core."},
+              {name:"Cable Pressdown with Forearm Cuffs", replaces:"Lying EZ-Bar Tricep Extension", details:"3 x 12-15 • Tempo 2-0-1-1 • Rest 75s", cue:"Let the cuff carry the line of pull."},
+              {name:"Rope Pressdown (light)", replaces:"Rope Overhead Tricep Extension", details:"2 x 15 • Rest 60s", cue:"Use only if symptom free."},
+              {name:"Omit V-Bar Pushdown if symptomatic", replaces:"V-Bar Pushdown", details:"Optional", cue:"Skip immediately if symptoms appear."},
+              {name:"No forearm strength work yet", replaces:"Wrist Curl / Reverse Wrist Curl / Farmer's Carry", details:"0 sets", cue:"Heavy grasping is a common aggravator."},
+              {name:"Weighted Plank", replaces:"Weighted Plank", details:"3 x 45-60s • Rest 60s", cue:"Brace without collapsing shoulders."},
+              {name:"Lying Leg Raise", replaces:"Hanging Leg Raise", details:"3 x 12-15 • Rest 60s", cue:"Removes hanging grip stress."},
+              {name:"Cable Woodchoppers with Forearm Cuff", replaces:"Standard Handle Woodchoppers", details:"3 x 12 each side • Rest 60s", cue:"Set cuff high enough to avoid squeezing the handle."}
+            ]
+          },
+          "Saturday — Arm Specialization": {
+            summary: "Converted into a safer upper-body assistance day instead of a direct arm overload day.",
+            exercises: [
+              {name:"Chest-Supported Machine Row with Straps", replaces:"EZ-Bar Preacher Curl", details:"4 x 10-12 • Tempo 3-0-1-1 • Rest 90s", cue:"Keeps pulling volume while sparing grip."},
+              {name:"Machine Chest Press", replaces:"Close-Grip Bench Press", details:"4 x 10-12 • Tempo 3-0-1-0 • Rest 90s", cue:"Controlled press without hard lockout."},
+              {name:"Reverse Pec Deck", replaces:"Incline Dumbbell Curl", details:"4 x 12-15 • Tempo 2-0-1-1 • Rest 60s", cue:"Rear-delt and upper-back focus."},
+              {name:"Cable Pressdown with Forearm Cuffs", replaces:"Overhead Rope Tricep Extension", details:"3 x 12-15 • Rest 60s", cue:"Safer than overhead extension here."},
+              {name:"Omit Hammer Curl", replaces:"Dumbbell Hammer Curl", details:"0 sets", cue:"Return only when forearm symptoms settle."},
+              {name:"Cable Kickback with Forearm Cuff", replaces:"Single-Arm Cable Tricep Kickback", details:"3 x 12-15 each • Rest 60s", cue:"Keep elbow quiet and motion smooth."},
+              {name:"Omit forearm finisher", replaces:"Wrist Curl / Reverse Curl / Farmer's Carry", details:"0 sets", cue:"No dedicated gripping finisher during active irritation."}
+            ]
+          }
+        }
+      },
+      "Phase 2": {
+        months: "Months 4-6",
+        days: {
+          "Monday — Chest & Triceps Hypertrophy": {
+            summary: "Higher-volume machine chest day with low-grip triceps supersets.",
+            exercises: [
+              {name:"Incline Chest Press Machine", replaces:"Incline Barbell Bench Press", details:"5 x 8-10 • Tempo 3-0-1-0 • Rest 100s", cue:"Steady tension with no hard elbow lockout."},
+              {name:"Incline Hammer Strength Press", replaces:"Incline Dumbbell Press", details:"5 x 10-12 • Tempo 3-0-1-0 • Rest 90s", cue:"Neutral wrist throughout."},
+              {name:"Pec Deck Incline Bias", replaces:"Incline Dumbbell Fly", details:"4 x 12-15 • Tempo 3-0-1-1 • Rest 75s", cue:"Set the seat to bias upper chest."},
+              {name:"Machine Chest Press", replaces:"Flat Dumbbell Press", details:"4 x 10-12 • Rest 90s • Optional drop set", cue:"Only drop set if symptoms remain calm."},
+              {name:"Pec Deck Fly", replaces:"Pec Deck Fly", details:"4 x 12-15 • Tempo 2-0-1-2 • Rest 60s • Optional drop set", cue:"Use moderate fatigue, not joint irritation."},
+              {name:"Machine Shoulder Press", replaces:"Arnold Press", details:"4 x 10-12 • Tempo 3-0-1-0 • Rest 90s", cue:"Stable path and lighter grip demand."},
+              {name:"Pressdown with Forearm Cuffs", replaces:"Skull Crusher", details:"4 x 10-12 • Into superset", cue:"Cable first in the triceps pair."},
+              {name:"Machine Chest Press (close handle position)", replaces:"Close-Grip Bench Press", details:"4 x 10-12 • Rest 75s", cue:"Close but comfortable handle width."},
+              {name:"Single-Arm Cable Pressdown with Cuff", replaces:"Single-Arm Cable Pushdown", details:"3 x 12-15 each • Rest 60s", cue:"Stay smooth and symptom free."}
+            ]
+          },
+          "Tuesday — Back, Biceps & Traps Hypertrophy": {
+            summary: "Higher-volume supported back work with direct biceps still minimized.",
+            exercises: [
+              {name:"Neutral Grip Lat Pulldown with Straps", replaces:"Weighted Wide Grip Pull-Ups", details:"5 x 8-10 • Tempo 3-0-1-0 • Rest 100s", cue:"Straps reduce repeated gripping."},
+              {name:"Straight Arm Pulldown with Forearm Cuffs", replaces:"Straight Arm Cable Pulldown", details:"5 x 12-15 • Tempo 2-0-1-1 • Rest 75s", cue:"Keep arms long and shoulders down."},
+              {name:"Assisted Neutral Pulldown Machine", replaces:"Wide Grip Lat Pulldown", details:"4 x 10-12 • Tempo 3-0-1-1 • Rest 90s", cue:"Use the neutral grip option."},
+              {name:"Chest-Supported Shrug Machine", replaces:"Barbell Shrug", details:"5 x 10-12 • Tempo 2-2-1-0 • Rest 90s", cue:"Pause at peak elevation."},
+              {name:"Reverse Pec Deck or Upper Back Machine", replaces:"Rack Pull", details:"4 x 12-15 • Rest 75s", cue:"Trap and upper-back volume without grip strain."},
+              {name:"Chest-Supported Row with Straps", replaces:"Chest-Supported T-Bar Row", details:"4 x 8-10 • Tempo 3-0-1-1 • Rest 100s", cue:"Chest fixed, hand relaxed."},
+              {name:"Single-Arm Chest-Supported Row", replaces:"Single-Arm Dumbbell Row", details:"4 x 10-12 each • Tempo 2-0-1-1 • Rest 90s", cue:"Use full range without twisting."},
+              {name:"Rope Face Pulls", replaces:"Rope Face Pulls", details:"4 x 12-15 • Rest 60s", cue:"Stop early if forearm tension builds."},
+              {name:"Omit heavy curl superset", replaces:"EZ-Bar Curl + Incline Dumbbell Curl", details:"0 direct sets or very light reintroduction only", cue:"Keep direct arm work conservative."},
+              {name:"Optional symptom-free cable curl reintroduction", replaces:"Cable Curl", details:"1-2 very light sets of 12-15 if approved", cue:"Use only if recovery is clearly progressing."}
+            ]
+          },
+          "Wednesday — Legs & Shoulders Hypertrophy": {
+            summary: "High-volume delt and leg work with low-grip lower-body choices.",
+            exercises: [
+              {name:"Lateral Raise Machine", replaces:"Standing DB Lateral Raise", details:"6 x 12-15 • Final 2 sets optional drop set • Rest 60s", cue:"Strict reps and no trap takeover."},
+              {name:"Cable Lateral Raise with Forearm Cuff", replaces:"Single-Arm Cable Lateral Raise", details:"5 x 12-15 each • Rest 60s", cue:"Continuous tension without handle squeeze."},
+              {name:"Machine Shoulder Press", replaces:"Seated DB Shoulder Press", details:"5 x 8-10 • Tempo 3-0-1-0 • Rest 90s", cue:"Press only if symptom free."},
+              {name:"Rear Delt Cable or Machine Fly", replaces:"Rear Delt Cable Fly", details:"4 x 12-15 • Rest 60s", cue:"Use whichever setup feels quieter on the forearm."},
+              {name:"Dumbbell or Machine Shrug with Straps", replaces:"Dumbbell Shrug", details:"4 x 15-20 • Rest 60s", cue:"Straps are encouraged."},
+              {name:"Reverse Pec Deck", replaces:"Cable Upright Row", details:"4 x 12-15 • Rest 60s", cue:"Removes provocative arm path."},
+              {name:"Leg Press", replaces:"Barbell Back Squat", details:"5 x 8-10 • Tempo 3-0-1-0 • Rest 150s", cue:"Heavy lower-body work without hand strain."},
+              {name:"RDL Machine or Seated Leg Curl", replaces:"Romanian Deadlift", details:"4 x 8-10 • Tempo 3-0-1-0 • Rest 150s", cue:"Choose the lowest-grip option."},
+              {name:"Leg Press Quad Bias or Hack Squat", replaces:"Extra quad loading", details:"4 x 10-12 • Rest 120s", cue:"Use machine support to preserve the forearm."},
+              {name:"Walking Lunges or Split Squat", replaces:"Dumbbell Walking Lunges", details:"4 x 12 each • Rest 90s", cue:"Bodyweight is fine when symptoms are touchy."},
+              {name:"Seated Calf Raise", replaces:"Seated Calf Raise", details:"4 x 12-15 • Rest 60s", cue:"Slow lower and strong squeeze."}
+            ]
+          },
+          "Thursday — Arms & Core Hypertrophy": {
+            summary: "A conservative hypertrophy day that still prioritizes symptom management over arm volume.",
+            exercises: [
+              {name:"Very light DB preacher curl reintroduction only if symptom free", replaces:"EZ-Bar Preacher Curl", details:"0-2 sets x 12-15", cue:"Optional and only during clear recovery."},
+              {name:"Incline DB curl omitted or very light", replaces:"60° Incline DB Curl", details:"0-2 sets x 12-15", cue:"Skip if nerve symptoms persist."},
+              {name:"Cable curl optional", replaces:"Cable Curl", details:"0-2 sets x 12-15", cue:"Do not force direct biceps volume."},
+              {name:"Pressdown with Forearm Cuffs", replaces:"Lying EZ-Bar Tricep Extension", details:"4 x 10-12 • Into superset", cue:"Use cuffed cable version."},
+              {name:"Cable Kickback with Forearm Cuff", replaces:"Rope Overhead Extension", details:"4 x 12 • Rest 75s", cue:"Much safer than deep overhead loading."},
+              {name:"Rope Pressdown Drop Set", replaces:"V-Bar Pushdown Drop Set", details:"3 sets • Rest 60s", cue:"Use only if still symptom free."},
+              {name:"No heavy forearm work", replaces:"Wrist Curl / Reverse Wrist Curl / Farmer's Carry", details:"Omit or keep rehab only", cue:"Dedicated grip fatigue is not the goal here."},
+              {name:"Weighted Plank", replaces:"Weighted Plank", details:"3 x 60s • Rest 60s", cue:"Forearm support only."},
+              {name:"Captain's Chair or Lying Leg Raise", replaces:"Hanging Leg Raise", details:"4 x 15 • Rest 60s", cue:"Avoid hanging grip."},
+              {name:"Cable Woodchoppers with Forearm Cuff", replaces:"Cable Woodchoppers", details:"3 x 12 each • Rest 60s", cue:"Keep the wrist quiet."},
+              {name:"Swiss Ball Rollout", replaces:"Ab Wheel Rollout", details:"3 x 10 • Rest 60s", cue:"Lower grip demand than the ab wheel."}
+            ]
+          },
+          "Saturday — Arm Specialization Hypertrophy": {
+            summary: "Rebuilt into safe assistance work instead of maximal curl and carry volume.",
+            exercises: [
+              {name:"Machine curl reintroduction only if clearly symptom free", replaces:"Barbell Curl", details:"0-3 sets x 10-12", cue:"Only if pain remains quiet before, during, and after."},
+              {name:"Supported preacher curl very light only if tolerated", replaces:"EZ-Bar Preacher Curl", details:"0-2 sets x 12-15", cue:"This is optional, not mandatory."},
+              {name:"Incline DB curl omitted or very light", replaces:"60° Incline DB Curl", details:"0-2 sets x 12-15", cue:"Skip if any nerve irritation remains."},
+              {name:"Cable curl drop set optional", replaces:"Cable Curl Drop Set", details:"Optional 1 light drop set", cue:"Keep effort modest."},
+              {name:"Machine chest press close handle", replaces:"Close-Grip Bench Press", details:"5 x 8-10 • Tempo 3-0-1-0 • Rest 90s", cue:"Press without hard end-range lockout."},
+              {name:"Pressdown with Forearm Cuffs", replaces:"Skull Crusher", details:"4 x 10-12 • Rest 90s", cue:"Keep line of pull on the cuff."},
+              {name:"Cable Kickback with Forearm Cuff", replaces:"Rope Overhead Extension", details:"3 x 12-15 • Rest 60s", cue:"Safer than overhead triceps work."},
+              {name:"Rope Pressdown Drop Set", replaces:"Cable Pushdown Drop Set", details:"3 x 15 + drop • Rest 60s", cue:"Only if still symptom free."},
+              {name:"No heavy carries or reverse curls", replaces:"Barbell Wrist Curl / Reverse Barbell Curl / Farmer's Carry", details:"Omit heavy gripping finishers", cue:"Do not turn this into a grip-stress day."}
+            ]
+          }
+        }
+      }
+    };
+
+    const dbName = 'radial-tunnel-media-db';
+    let db;
+    let currentPhase = 'Phase 1';
+    let currentDay = Object.keys(planData[currentPhase].days)[0];
+
+    function toast(msg){
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+    }
+
+    function setTheme(mode){
+      document.documentElement.setAttribute('data-theme', mode);
+      document.getElementById('themeToggle').textContent = mode === 'dark' ? '☾' : '☀';
+    }
+    setTheme('dark');
+    document.getElementById('themeToggle').addEventListener('click', ()=>{
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    function openDb(){
+      return new Promise((resolve,reject)=>{
+        const req = indexedDB.open(dbName,1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          const store = db.createObjectStore('attachments',{keyPath:'id'});
+          store.createIndex('exerciseKey','exerciseKey',{unique:false});
+        };
+        req.onsuccess = ()=>{ db = req.result; resolve(db); };
+        req.onerror = ()=>reject(req.error);
+      });
+    }
+
+    function txStore(mode='readonly'){ return db.transaction('attachments',mode).objectStore('attachments'); }
+    function getAllAttachments(){ return new Promise((resolve,reject)=>{ const r=txStore().getAll(); r.onsuccess=()=>resolve(r.result||[]); r.onerror=()=>reject(r.error);}); }
+    function saveAttachment(item){ return new Promise((resolve,reject)=>{ const r=txStore('readwrite').put(item); r.onsuccess=()=>resolve(); r.onerror=()=>reject(r.error);}); }
+    function deleteAttachment(id){ return new Promise((resolve,reject)=>{ const r=txStore('readwrite').delete(id); r.onsuccess=()=>resolve(); r.onerror=()=>reject(r.error);}); }
+
+    function allExercises(){
+      const arr=[];
+      Object.entries(planData).forEach(([phase,p])=>Object.entries(p.days).forEach(([day,d])=>d.exercises.forEach((ex,idx)=>arr.push({phase,day,idx,name:ex.name,key:`${phase}__${day}__${idx}`}))));
+      return arr;
+    }
+
+    function renderPhaseButtons(){
+      const wrap = document.getElementById('phaseButtons');
+      wrap.innerHTML = '';
+      Object.keys(planData).forEach(phase=>{
+        const btn = document.createElement('button');
+        btn.className = 'phasebtn' + (phase===currentPhase ? ' active' : '');
+        btn.textContent = `${phase} • ${planData[phase].months}`;
+        btn.onclick = ()=>{ currentPhase = phase; currentDay = Object.keys(planData[phase].days)[0]; renderAll(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderDayButtons(){
+      const wrap = document.getElementById('dayButtons');
+      wrap.innerHTML='';
+      Object.keys(planData[currentPhase].days).forEach(day=>{
+        const btn = document.createElement('button');
+        btn.className = 'daybtn' + (day===currentDay ? ' active' : '');
+        btn.textContent = day;
+        btn.onclick = ()=>{ currentDay = day; renderAll(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    async function renderExercises(){
+      const session = planData[currentPhase].days[currentDay];
+      document.getElementById('sessionTitle').textContent = currentDay;
+      document.getElementById('sessionSubtitle').textContent = `${currentPhase} • ${planData[currentPhase].months}`;
+      document.getElementById('exerciseCountChip').textContent = `${session.exercises.length} items`;
+      document.getElementById('sessionSummary').innerHTML = `<strong>${currentPhase}</strong><br>${session.summary}`;
+      const attachments = await getAllAttachments();
+      const attachCountByKey = attachments.reduce((acc,item)=>{ acc[item.exerciseKey]=(acc[item.exerciseKey]||0)+1; return acc; },{});
+      const list = document.getElementById('exerciseList');
+      list.innerHTML='';
+      session.exercises.forEach((ex,idx)=>{
+        const key = `${currentPhase}__${currentDay}__${idx}`;
+        const count = attachCountByKey[key] || 0;
+        const el = document.createElement('article');
+        el.className='exercise';
+        el.innerHTML = `
+          <h4>${ex.name}</h4>
+          <div class="sub">Replaces: ${ex.replaces}</div>
+          <div>${ex.details}</div>
+          <div class="cue">${ex.cue}</div>
+          <div class="tags">
+            <span class="tag">${currentPhase}</span>
+            <span class="tag">${count} attachment${count===1?'':'s'}</span>
+            <button class="tag" style="cursor:pointer">Open in media tab</button>
+          </div>`;
+        el.querySelector('button').onclick = ()=>{
+          document.querySelector('[data-view="mediaView"]').click();
+          document.getElementById('exerciseSelect').value = key;
+          renderMediaList();
+          window.scrollTo({top:0,behavior:'smooth'});
+        };
+        list.appendChild(el);
+      });
+    }
+
+    function renderExerciseSelect(){
+      const sel = document.getElementById('exerciseSelect');
+      sel.innerHTML = allExercises().map(ex=>`<option value="${ex.key}">${ex.phase} • ${ex.day} • ${ex.name}</option>`).join('');
+    }
+
+    async function renderMediaList(){
+      const selectedKey = document.getElementById('exerciseSelect').value;
+      const attachments = (await getAllAttachments()).sort((a,b)=>b.createdAt-a.createdAt);
+      document.getElementById('savedCount').textContent = `${attachments.length} saved`;
+      const filtered = selectedKey ? attachments.filter(x=>x.exerciseKey===selectedKey) : attachments;
+      const container = document.getElementById('mediaContainer');
+      if(!filtered.length){
+        container.innerHTML = '<div class="empty">No attachments for this exercise yet.</div>';
+        return;
+      }
+      container.innerHTML = `<div class="media-grid">${filtered.map(item=>{
+        const preview = item.type.startsWith('video')
+          ? `<video controls preload="metadata" src="${item.dataUrl}"></video>`
+          : `<img src="${item.dataUrl}" alt="${escapeHtml(item.label||'Exercise attachment')}" loading="lazy" />`;
+        return `<div class="media-card">
+          ${preview}
+          <div class="media-body">
+            <strong>${escapeHtml(item.label || 'Untitled attachment')}</strong>
+            <div class="tiny">${formatExerciseLabel(item.exerciseKey)}</div>
+            <div class="tiny" style="margin-top:.35rem">${escapeHtml(item.notes || '')}</div>
+            <div class="controls">
+              <button class="pill" data-edit="${item.id}">Edit</button>
+              <button class="pill" data-delete="${item.id}">Delete</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+      container.querySelectorAll('[data-delete]').forEach(btn=>btn.onclick=async()=>{
+        await deleteAttachment(btn.dataset.delete);
+        toast('Attachment deleted');
+        renderAll();
+      });
+      container.querySelectorAll('[data-edit]').forEach(btn=>btn.onclick=async()=>{
+        const item = attachments.find(x=>x.id===btn.dataset.edit);
+        if(!item) return;
+        document.getElementById('exerciseSelect').value = item.exerciseKey;
+        document.getElementById('mediaLabel').value = item.label || '';
+        document.getElementById('mediaNotes').value = item.notes || '';
+        document.getElementById('saveMediaBtn').dataset.editId = item.id;
+        toast('Editing metadata. Choose a new file only if replacing media.');
+      });
+    }
+
+    function formatExerciseLabel(key){
+      const parts = key.split('__');
+      return `${parts[0]} • ${parts[1]} • ${planData[parts[0]].days[parts[1]].exercises[Number(parts[2])].name}`;
+    }
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+
+    function fileToDataUrl(file){
+      return new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload = ()=>resolve(reader.result);
+        reader.onerror = ()=>reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('saveMediaBtn').addEventListener('click', async ()=>{
+      const file = document.getElementById('mediaFile').files[0];
+      const exerciseKey = document.getElementById('exerciseSelect').value;
+      const label = document.getElementById('mediaLabel').value.trim();
+      const notes = document.getElementById('mediaNotes').value.trim();
+      const editId = document.getElementById('saveMediaBtn').dataset.editId;
+      try {
+        let existing = null;
+        if(editId){
+          const all = await getAllAttachments();
+          existing = all.find(x=>x.id===editId);
+        }
+        if(!file && !existing){ toast('Choose an image or video first'); return; }
+        const item = {
+          id: editId || crypto.randomUUID(),
+          exerciseKey,
+          label,
+          notes,
+          createdAt: existing?.createdAt || Date.now(),
+          updatedAt: Date.now(),
+          type: file ? file.type : existing.type,
+          dataUrl: file ? await fileToDataUrl(file) : existing.dataUrl,
+          name: file ? file.name : existing.name
+        };
+        await saveAttachment(item);
+        clearMediaForm();
+        toast('Attachment saved locally');
+        renderAll();
+      } catch (e){
+        console.error(e);
+        toast('Save failed. Try a smaller file.');
+      }
+    });
+
+    function clearMediaForm(){
+      document.getElementById('mediaFile').value='';
+      document.getElementById('mediaLabel').value='';
+      document.getElementById('mediaNotes').value='';
+      delete document.getElementById('saveMediaBtn').dataset.editId;
+    }
+    document.getElementById('clearMediaFormBtn').addEventListener('click', clearMediaForm);
+
+    document.getElementById('exportBtn').addEventListener('click', async ()=>{
+      const payload = { exportedAt: new Date().toISOString(), version: 1, items: await getAllAttachments() };
+      const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `radial-rehab-media-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('Backup exported');
+    });
+
+    document.getElementById('importInput').addEventListener('change', async (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      try {
+        const text = await file.text();
+        const payload = JSON.parse(text);
+        for(const item of (payload.items || [])) await saveAttachment(item);
+        toast('Backup imported');
+        renderAll();
+      } catch(err){
+        console.error(err);
+        toast('Import failed');
+      } finally {
+        e.target.value='';
+      }
+    });
+
+    document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click', ()=>switchView(btn.dataset.view)));
+    document.querySelectorAll('[data-jump]').forEach(btn=>btn.addEventListener('click', ()=>switchView(btn.dataset.jump)));
+    function switchView(id){
+      document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id===id));
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===id));
+      document.querySelectorAll('[data-jump]').forEach(t=>t.classList.toggle('active', t.dataset.jump===id));
+      if(id==='mediaView') renderMediaList();
+    }
+
+    function showInstallBanner(){
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if(isIOS && !standalone) document.getElementById('installBanner').classList.add('show');
+    }
+
+    async function renderAll(){
+      renderPhaseButtons();
+      renderDayButtons();
+      renderExerciseSelect();
+      await renderExercises();
+      await renderMediaList();
+    }
+
+    if('serviceWorker' in navigator){
+      window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+    }
+
+    openDb().then(async()=>{
+      await renderAll();
+      showInstallBanner();
+    }).catch(err=>{
+      console.error(err);
+      toast('Offline storage could not start on this browser');
+    });
+  </script>
+</body>
+</html>
